@@ -1,0 +1,92 @@
+# ==============================================
+# SecurePrint – .gitignore
+# Flutter (root) + React/Vite (web_app) + Node (relay-server)
+# ==============================================
+
+# ──── General OS ────
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.class
+*.log
+*.pyc
+.atom/
+.history/
+.svn/
+*.orig
+
+# ──── IDE / Editor ────
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# ──── Environment variables ────
+.env
+.env.local
+.env.*.local
+
+# ──────────────────────────────────────────────
+# FLUTTER / DART
+# ──────────────────────────────────────────────
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+build/
+/coverage/
+doc/api/
+*.symbols
+*.map.json
+migrate_working_dir/
+
+# Android build artifacts only
+android/app/debug/
+android/app/profile/
+android/app/release/
+
+# ──────────────────────────────────────────────
+# NODE.JS  (root, relay-server, web_app, jhingoor)
+# ──────────────────────────────────────────────
+node_modules/
+**/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnp
+.pnp.js
+
+# ──────────────────────────────────────────────
+# VITE / REACT BUILD OUTPUT
+# ──────────────────────────────────────────────
+dist/
+out/
+.next/
+.nuxt/
+.cache/
+*.tsbuildinfo
+
+# ──────────────────────────────────────────────
+# TEMP / ANALYSIS / LOG FILES  (project-specific)
+# ──────────────────────────────────────────────
+analysis.txt
+analysis_final.txt
+analysis_full.txt
+build_error.txt
+build_error_report.txt
+build_error_report_2.txt
+build_error_report_3.txt
+build_error_report_4.txt
+build_final_attempt.txt
+
+# ──────────────────────────────────────────────
+# KEEP (explicitly track these)
+# ──────────────────────────────────────────────
+# pubspec.lock   → ensures reproducible Flutter builds
+# package-lock.json → ensures reproducible npm builds
+!pubspec.lock
+!web_app/package-lock.json
+!relay-server/package-lock.json
