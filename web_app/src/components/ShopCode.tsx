@@ -14,7 +14,7 @@ const ShopCode: React.FC = () => {
         const code = shopCode.trim().toUpperCase();
         
         if (!code.startsWith('SHOP-') || code.length < 9) {
-            setError('Please enter a valid Shop ID (e.g. SHOP-7742)');
+            setError('Please enter a valid Shop ID (e.g. SHOP-A1B2)');
             return;
         }
 
@@ -122,7 +122,7 @@ const ShopCode: React.FC = () => {
                         </div>
                         <div className="flex flex-col gap-2">
                             <button 
-                                onClick={() => setShopCode('SHOP-7742')}
+                                onClick={() => setShopCode('SHOP-DEMO')}
                                 className="w-full bg-white border-2 border-gray-50 hover:border-gray-100 hover:bg-gray-50 p-4 rounded-xl flex items-center justify-between group transition-all"
                             >
                                 <div className="flex items-center gap-3">
@@ -131,7 +131,7 @@ const ShopCode: React.FC = () => {
                                     </div>
                                     <div className="text-left">
                                         <p className="text-xs font-bold text-gray-900 uppercase">FastPrint Express</p>
-                                        <p className="text-[10px] font-bold text-gray-400 mt-0.5 uppercase tracking-tighter">SHOP-7742 • 12m away</p>
+                                        <p className="text-[10px] font-bold text-gray-400 mt-0.5 uppercase tracking-tighter">SHOP-DEMO • 12m away</p>
                                     </div>
                                 </div>
                                 <ArrowRight size={14} className="text-gray-200 group-hover:text-gray-400 group-hover:translate-x-1 transition-all" />

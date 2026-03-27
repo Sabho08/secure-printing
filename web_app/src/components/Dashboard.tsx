@@ -16,11 +16,8 @@ const Dashboard: React.FC = () => {
             {/* Header */}
             <header className="max-w-6xl mx-auto mb-10 flex justify-between items-end">
                 <div>
-                    <div className="flex items-center gap-2 mb-2">
-                        <div className="w-8 h-8 bg-black rounded flex items-center justify-center text-white">SP</div>
-                        <span className="font-black text-xl tracking-tighter italic">SECUREPRINT DASHBOARD</span>
-                    </div>
-                    <p className="text-gray-500 font-medium">Shop Terminal ID: <span className="text-black">SHOP-7742</span></p>
+                    <h2 className="text-xl font-bold">SecurePrint Dashboard</h2>
+                    <p className="text-gray-500 font-medium">Shop Terminal ID: <span className="text-black">SHOP-DEMO</span></p>
                 </div>
 
                 <div className="flex gap-4">

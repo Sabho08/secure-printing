@@ -20,7 +20,7 @@ const SecureViewer: React.FC<SecureViewerProps> = ({ job, onClose, onPrintSucces
     const [numPages, setNumPages] = useState<number | null>(null);
     const [isPrinting, setIsPrinting] = useState(false);
     const viewerRef = useRef<HTMLDivElement>(null);
-    const shopId = "SHOP-7742";
+    const shopId = "SHOP-DEMO";
     const timestamp = new Date().toLocaleString();
 
     const [renderedPages, setRenderedPages] = useState<number>(0);
@@ -344,7 +344,7 @@ const SecureViewer: React.FC<SecureViewerProps> = ({ job, onClose, onPrintSucces
                         </div>
                         <div className="flex flex-col items-end">
                             <span className="text-[8px] text-white/30 uppercase font-black">Hardware Key</span>
-                            <span className="text-[10px] text-white font-mono tracking-tighter">0x7742-SECURE-STAMP</span>
+                            <span className="text-[10px] text-white font-mono tracking-tighter">0xDEMO-SECURE-STAMP</span>
                         </div>
                     </div>
                 </main>

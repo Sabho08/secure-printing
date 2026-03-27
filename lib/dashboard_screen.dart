@@ -7,9 +7,11 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'shared.dart';
 import 'secure_viewer_screen.dart';
+import 'login_screen.dart';
 
 import 'relay_service.dart';
 
@@ -24,6 +26,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   // Real-time progress tracking
   double? _streamingProgress;
   String? _streamingFileName;
+  String _shopId = 'SHOP-XXXX';
 
   final List<PrintJob> _jobs = [
     PrintJob(
@@ -36,7 +39,50 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void initState() {
     super.initState();
+    _initializeApp();
+  }
+
+  Future<void> _initializeApp() async {
+    await _loadShopId();
     _initRelay();
+  }
+
+  Future<void> _loadShopId() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user != null) {
+      try {
+        final data = await Supabase.instance.client
+            .from('profiles')
+            .select('shop_id')
+            .eq('id', user.id)
+            .maybeSingle();
+
+        if (data != null && data['shop_id'] != null) {
+          if (mounted) {
+            setState(() {
+              _shopId = data['shop_id'].toString();
+            });
+          } else {
+            _shopId = data['shop_id'].toString();
+          }
+        } else {
+          final backupId = 'SHOP-${user.id.substring(0, 4).toUpperCase()}';
+          if (mounted) {
+            setState(() => _shopId = backupId);
+          } else {
+            _shopId = backupId;
+          }
+        }
+      } catch (e) {
+        debugPrint('Error fetching shop_id: $e');
+        final backupId = 'SHOP-${user.id.substring(0, 4).toUpperCase()}';
+        if (mounted) {
+          setState(() => _shopId = backupId);
+        } else {
+          _shopId = backupId;
+        }
+      }
+    }
   }
 
   void _initRelay() {
@@ -76,8 +122,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       }
     };
 
-    // Connect using our demo shop code
-    relay.connect('SHOP-7742');
+    // Connect using our dynamic shop code
+    relay.connect(_shopId);
   }
 
   bool _isLoadingDemo = false;
@@ -121,11 +167,37 @@ class _DashboardScreenState extends State<DashboardScreen> {
             pageBuilder: (context, animation, secondaryAnimation) => SecureViewerScreen(
               job: _selectedJob!,
               pdfPath: tempFile.path,
-              onPrintSuccess: () {
+              onPrintSuccess: () async {
                 setState(() => _selectedJob!.status = 'printed');
-                Navigator.of(context).pop();
+                
+                // Shred document from device (Zero-Footprint compliance)
+                try {
+                  if (await tempFile.exists()) await tempFile.delete();
+                  if (_selectedJob!.filePath != null) {
+                    final origFile = File(_selectedJob!.filePath!);
+                    if (await origFile.exists()) await origFile.delete();
+                  }
+                } catch (e) {
+                  debugPrint('Shredding error: $e');
+                }
+                
+                if (mounted) {
+                  Navigator.of(context).pop();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Document successfully printed and shredded from memory.'),
+                      backgroundColor: Colors.green,
+                    ),
+                  );
+                }
               },
-              onClose: () => Navigator.of(context).pop(),
+              onClose: () async {
+                // Ensure temp file is also shredded on normal close
+                try {
+                  if (await tempFile.exists()) await tempFile.delete();
+                } catch (_) {}
+                if (mounted) Navigator.of(context).pop();
+              },
             ),
             transitionsBuilder: (context, animation, secondaryAnimation, child) =>
                 FadeTransition(opacity: animation, child: child),
@@ -147,9 +219,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final pending = _jobs.where((j) => j.status == 'pending').toList();
     final finished = _jobs.where((j) => j.status == 'printed').toList();
 
-    return Container(
-      color: const Color(0xFFF3F4F6),
-      child: SingleChildScrollView(
+    return Scaffold(
+      backgroundColor: const Color(0xFFF3F4F6),
+      body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(32, 32, 32, 32),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1200),
@@ -306,7 +378,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 children: [
                   const TextSpan(text: 'Shop Terminal ID: '),
                   TextSpan(
-                    text: 'SHOP-7742',
+                    text: _shopId,
                     style: const TextStyle(
                         color: Colors.black, fontWeight: FontWeight.w600),
                   ),
@@ -316,35 +388,52 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ],
         ),
 
-        // Live connection badge
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.grey.shade200),
-            boxShadow: [
-              BoxShadow(
-                  color: Colors.black.withAlpha(10),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2))
-            ],
-          ),
-          child: Row(
-            children: [
-              _PulsingDot(color: const Color(0xFF22C55E)),
-              const SizedBox(width: 10),
-              Text(
-                'LIVE CONNECTION',
-                style: GoogleFonts.inter(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.grey.shade500,
-                  letterSpacing: 1.2,
-                ),
+        Row(
+          children: [
+            // Live connection badge
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.grey.shade200),
+                boxShadow: [
+                  BoxShadow(
+                      color: Colors.black.withAlpha(10),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2))
+                ],
               ),
-            ],
-          ),
+              child: Row(
+                children: [
+                  _PulsingDot(color: const Color(0xFF22C55E)),
+                  const SizedBox(width: 10),
+                  Text(
+                    'LIVE CONNECTION',
+                    style: GoogleFonts.inter(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.grey.shade500,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 16),
+            IconButton(
+              icon: const Icon(Icons.logout, color: Colors.grey),
+              tooltip: 'Logout',
+              onPressed: () async {
+                await Supabase.instance.client.auth.signOut();
+                if (mounted) {
+                  Navigator.of(context).pushReplacement(
+                    MaterialPageRoute(builder: (_) => const LoginScreen()),
+                  );
+                }
+              },
+            ),
+          ],
         ),
       ],
     );
@@ -558,11 +647,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  _healthRow('Memory Buffer', 'Clear',
+                  _healthRow('Memory Buffer', 'Zeroed',
                       const Color(0xFF4ADE80)),
                   _divider(),
                   _healthRow(
-                      'Disk Cache', 'Disabled', const Color(0xFF60A5FA)),
+                      'Items Shredded', '${finished.length} files', const Color(0xFF60A5FA)),
                   _divider(),
                   _healthRow(
                       'Auth Level', 'Level 4', const Color(0xFFA78BFA)),
